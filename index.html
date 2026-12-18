@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name=apple-mobile-web-app-capable content=yes><meta name=theme-color content="#0d111b"><title>Nocturne • Reader</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Nocturne"><link rel=stylesheet href="style.css">
+<body><svg width="0" height="0" style="position:absolute;width:0;height:0"><defs><filter id="red" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></defs></svg>
+<div id=home>
+<header><div class="wrap row">
+<strong><i data-i=moon></i>Nocturne</strong>
+<nav><button id=lib class=active><i data-i=books></i>Library</button><button id=marks><i data-i=mark></i>Bookmarks</button></nav>
+<button class=settings aria-label="Reading settings"><i data-i=sun></i></button><button id=add class=gold><i data-i=plus></i>Add book</button>
+<input type=file hidden id=file accept=".pdf,.txt,.md,text/plain,application/pdf" multiple>
+</div></header>
+<main class=wrap>
+<section id=hero><canvas id=sky width=2200 height=620></canvas>
+<div id=intro><small>Continue reading</small><h1></h1><div id=author></div>
+<div class=row id=status><progress max=100></progress><span></span></div>
+<button id=resume class=gold><i data-i=open></i>Resume reading</button></div></section>
+<div class=row id=bar><h2>My books</h2><button id=grid class=active aria-label="Grid view"><i data-i=grid></i></button><button id=list aria-label="List view"><i data-i=list></i></button></div>
+<div id=shelf></div><p id=hint></p>
+</main></div>
+<section id=reader hidden>
+<div class=row><button id=back aria-label="Back to library"><i data-i=left></i>Library</button><b id=title></b><button class=settings aria-label="Reading settings">Aa</button><button id=save aria-label="Bookmark page"><i data-i=mark></i></button></div>
+<div id=view><article id=page></article><div id=paper></div></div>
+<div class=row id=foot><button id=prev aria-label="Previous page"><i data-i=left></i></button><input type=range id=seek min=1 value=1 aria-label=Page><span id=count></span><button id=next aria-label="Next page"><i data-i=right></i></button></div>
+</section>
+<dialog id=prefs><div class=row><h2>Reading settings</h2><button class=close aria-label=Close>×</button></div>
+<div id=themes></div>
+<label>Screen dimmer<input type=range id=dim min=0 max=75></label>
+<label>Text size<input type=range id=size min=16 max=38></label>
+<label>Line spacing<input type=range id=space min=13 max=22></label>
+<label>PDF zoom<input type=range id=zoom min=100 max=250 step=10></label>
+<p>Text settings apply to TXT and Markdown. Scroll within a zoomed PDF. Tap either edge to turn pages or the centre to hide controls.</p>
+<p>For bedtime, try Ember with low iPad brightness. It uses red on black but can’t guarantee zero blue light.</p></dialog>
+<dialog id=detail><div class=row><h2>Book details</h2><button class=close aria-label=Close>×</button></div><p></p><button id=start>Read from beginning</button><button id=remove>Remove from device</button></dialog>
+<div id=toast role=status hidden></div><div id=shade></div>
+<script src="art.js"></script><script src="samples.js"></script><script type=module src="reader.js"></script></body></html>
+
+
