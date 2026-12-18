@@ -7,7 +7,7 @@
 <strong><i data-i=moon></i>Nocturne</strong>
 <nav><button id=lib class=active><i data-i=books></i>Library</button><button id=marks><i data-i=mark></i>Bookmarks</button></nav>
 <button class=settings aria-label="Reading settings"><i data-i=sun></i></button><button id=add class=gold><i data-i=plus></i>Add book</button>
-<input type=file hidden id=file accept=".pdf,.txt,.md,text/plain,application/pdf" multiple>
+<input type=file hidden id=file accept=".epub,application/epub+zip,.pdf,.txt,.md,text/plain,application/pdf" multiple>
 </div></header>
 <main class=wrap>
 <section id=hero><canvas id=sky width=2200 height=620></canvas>
@@ -18,7 +18,7 @@
 <div id=shelf></div><p id=hint></p>
 </main></div>
 <section id=reader hidden>
-<div class=row><button id=back aria-label="Back to library"><i data-i=left></i>Library</button><b id=title></b><button class=settings aria-label="Reading settings">Aa</button><button id=save aria-label="Bookmark page"><i data-i=mark></i></button></div>
+<div class=row><button id=back aria-label="Back to library"><i data-i=left></i>Library</button><b id=title></b><select hidden id=chapters aria-label="Chapters" style="flex:1;min-width:0;max-width:100%;font:16px Georgia;background:var(--bg);color:inherit;border:none;height:44px;text-overflow:ellipsis"></select><button class=settings aria-label="Reading settings">Aa</button><button id=save aria-label="Bookmark page"><i data-i=mark></i></button></div>
 <div id=view><article id=page></article><div id=paper></div></div>
 <div class=row id=foot><button id=prev aria-label="Previous page"><i data-i=left></i></button><input type=range id=seek min=1 value=1 aria-label=Page><span id=count></span><button id=next aria-label="Next page"><i data-i=right></i></button></div>
 </section>
@@ -28,10 +28,10 @@
 <label>Text size<input type=range id=size min=16 max=38></label>
 <label>Line spacing<input type=range id=space min=13 max=22></label>
 <label>PDF zoom<input type=range id=zoom min=100 max=250 step=10></label>
-<p>Text settings apply to TXT and Markdown. Scroll within a zoomed PDF. Tap either edge to turn pages or the centre to hide controls.</p>
+<p>Text settings apply to EPUB, TXT and Markdown. Use the chapter menu at the top of an EPUB to jump between sections. Page numbers restart each chapter. Only DRM-free EPUB text is supported. Scroll within a zoomed PDF. Tap either edge to turn pages or the centre to hide controls.</p>
 <p>For bedtime, try Ember with low iPad brightness. It uses red on black but can’t guarantee zero blue light.</p></dialog>
 <dialog id=detail><div class=row><h2>Book details</h2><button class=close aria-label=Close>×</button></div><p></p><button id=start>Read from beginning</button><button id=remove>Remove from device</button></dialog>
 <div id=toast role=status hidden></div><div id=shade></div>
-<script src="art.js"></script><script src="samples.js"></script><script type=module src="reader.js"></script></body></html>
+<script src="art.js"></script><script src="samples.js"></script><script type=module src="reader.js?v=epub1"></script></body></html>
 
 
