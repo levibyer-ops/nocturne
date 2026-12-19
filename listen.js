@@ -146,9 +146,25 @@ export function install({current,jump,persist}){
  </details>
  <button id="reset" class="wide">Clear matches</button>`
  document.body.append(panel)
+ const setup=new URLSearchParams(location.hash.slice(1))
+ const requested=setup.get('listen'),target=setup.get('book')?.toLowerCase()
+ const validLink=/^[\w-]{11}$/.test(requested||'')&&target&&target.length<90
+ if(validLink){
+  const tip=document.createElement('p')
+  tip.textContent='Audiobook ready for '+setup.get('book')+'. Open the book and tap the headphones to connect.'
+  tip.style.cssText='color:var(--gold);text-align:center'
+  document.querySelector('#hero').before(tip)
+ }
  const q=id=>panel.querySelector('#'+id),say=s=>q('audioNotice').textContent=s
  let idx,context,track,player,timer,serial=0,found=null,manual=false
  const points=()=>track?.points||[]
+ function position(value,reverse=false){
+  if(points().length)return estimate(points(),value,reverse)
+  const duration=player?.getDuration?.()||track?.duration
+  if(!duration)return null
+  if(!confirm('No matched passages yet. Estimate by percentage of the recording? Introductions, narration speed and different editions can shift this by many pages.'))return null
+  return {value:reverse?value/idx.starts.length*duration:value/duration*idx.starts.length,exact:false}
+ }
  function save(){if(track&&context){track.page=context.book.pos;persist()}}
  function time(t){
   track.time=Math.max(0,Math.floor(t));q('audioTime').value=clock(track.time)
@@ -161,7 +177,7 @@ export function install({current,jump,persist}){
   q('reset').hidden=!n
   q('source').open=!track
   q('sync').open=!n||!!context.selection
-  q('syncState').textContent=n?n+' saved match'+(n===1?'.':'es • Times between matches are estimates.'):'Match a passage or import captions to switch places.'
+  q('syncState').textContent=n?n+' saved match'+(n===1?'.':'es • Times between matches are estimates.'):'Match a passage for accuracy. Without matches, jumps use the recording’s duration when available.'
   if(n)q('syncState').textContent+=' Outside saved times, estimates use 150 words/minute.'
   q('useFound').textContent=track?'Save time and read here':'Read at this passage'
  }
@@ -170,7 +186,7 @@ export function install({current,jump,persist}){
  }
  function sample(){
   if(track&&!manual&&player?.getCurrentTime&&[1,2,0].includes(player.getPlayerState())){
-   time(player.getCurrentTime());save()
+   track.duration=player.getDuration()||track.duration;time(player.getCurrentTime());save()
   }
  }
  async function load(){
@@ -207,7 +223,7 @@ export function install({current,jump,persist}){
   if(track){track.page=pos;persist()}
  }
  function fromPage(){
-  const m=estimate(points(),closest(idx.starts,context.book.pos),true)
+  const m=position(closest(idx.starts,context.book.pos),true)
   if(!m)throw Error('Match a passage first so the player knows where to start.')
   say((m.exact?'Matched time at ':'Estimated time near ')+clock(m.value))
   return m.value
@@ -226,7 +242,14 @@ export function install({current,jump,persist}){
    q('snippet').textContent='“'+context.preview+'…”'
    q('phrase').value=context.selection||'';q('found').textContent='';q('useFound').hidden=true
    q('url').value=track?'https://youtu.be/'+track.id:''
-   q('transcript').open=false;say('');status();panel.showModal();panel.scrollTop=0
+   q('transcript').open=false;say('');status()
+   if(validLink&&b.name.toLowerCase().includes(target)&&track?.id!==requested){
+    const start=Math.max(0,Number(setup.get('t'))||0)
+    q('url').value='https://youtu.be/'+requested+'?t='+start
+    q('source').open=true
+    say('Recording ready at '+clock(start)+'. Tap Connect or edit the link first.')
+   }
+   panel.showModal();panel.scrollTop=0
    if(track){
     if(points().length&&track.page!==b.pos)track.time=Math.floor(fromPage())
     await load()
@@ -240,6 +263,7 @@ export function install({current,jump,persist}){
   b.tracks??={};b.activeVideo=id
   track=b.tracks['yt-'+id]??={id,time:start,page:b.pos,points:[]}
   if(start)track.time=start
+  if(validLink&&id===requested&&Number(setup.get('duration'))>0&&Number(setup.get('duration'))<604800)track.duration=Number(setup.get('duration'))
   save();say('');await load()
  })
  q('audioTime').onblur=()=>{if(manual&&track){try{time(getTime());save()}catch{}}}
@@ -248,9 +272,9 @@ export function install({current,jump,persist}){
  action('seekAudio',()=>seek(getTime()))
  action('toAudio',()=>seek(fromPage()))
  action('toBook',()=>{
-  const t=getTime(),m=estimate(points(),t)
+  const t=getTime(),m=position(t)
   if(!m){q('sync').open=true;throw Error('Enter a phrase you just heard to locate your place.')}
-  if(m.value>=idx.list.length||(m.value===0&&t<points()[0][0]&&points()[0][1]===0))throw Error('Estimate outside the book. Match another phrase.')
+  if(m.value>=idx.list.length||(points().length&&m.value===0&&t<points()[0][0]&&points()[0][1]===0))throw Error('Estimate outside the book. Match another phrase.')
   time(t);readAt(m.value)
   if(!m.exact)context.notice('Estimated position • check the highlighted words')
  })
