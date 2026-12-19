@@ -248,7 +248,7 @@ for(let b of document.querySelectorAll('.settings'))b.onclick=()=>$('#prefs').sh
 for(let b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close()
 let resize;window.onresize=()=>{clearTimeout(resize);resize=setTimeout(layout,150)}
 style();library()
-import('./listen.js?v=1').then(({install})=>install({
+import('./listen.js?v=2').then(({install})=>install({
  current(){
   const sections=epub?.sections||[{start:0,text:page.textContent}]
   function excerpt(pos){
