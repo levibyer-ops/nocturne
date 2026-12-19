@@ -201,7 +201,7 @@ if(b.type==='EPUB'){
 else if(b.type==='PDF'){note('Opening PDF…');let lib=await engine();pdf=await lib.getDocument({data,isEvalSupported:false}).promise;total=pdf.numPages;$('#toast').hidden=true}
 else{pdf=null;page.textContent=typeof data==='string'?data:new TextDecoder(data[0]===255&&data[1]===254?'utf-16le':'utf-8').decode(data).replace(/\r\n?/g,'\n');if(!page.textContent.trim())throw Error('Empty text file.')}
 book=b;book.pos=pos;book.started=true;state.last=b.id;$('#title').textContent=b.name;setupChapters()
-$('#home').hidden=true;reader.hidden=false;reader.classList.remove('quiet');page.hidden=!!pdf;paper.hidden=!pdf;layout()
+if($('#listen'))$('#listen').hidden=!!pdf;$('#home').hidden=true;reader.hidden=false;reader.classList.remove('quiet');page.hidden=!!pdf;paper.hidden=!pdf;layout()
 }catch(err){note(err.name==='PasswordException'?'Please use an unlocked PDF.':err.message||'Unable to open file.')}finally{loading=false}}
 const stride=()=>page.getBoundingClientRect().width+40
 function column(i){let r=document.createRange();r.setStart(page.firstChild,i);r.setEnd(page.firstChild,i+1);let box=r.getBoundingClientRect();return Math.max(0,Math.floor((box.left-page.getBoundingClientRect().left+page.scrollLeft+.5)/stride()))}
@@ -214,7 +214,7 @@ async function go(num,keep=false){
 if(!book)return
 if(epub&&num<1&&chapter>0)return changeSection(chapter-1,true)
 if(epub&&num>total&&chapter+1<epub.sections.length)return changeSection(chapter+1)
-n=Math.min(total,Math.max(1,num));let g=++generation
+window.CSS?.highlights?.delete('nocturne');n=Math.min(total,Math.max(1,num));let g=++generation
 let from=pdf?n-1:offset(n-1),to=pdf?n:offset(n)
 if(epub){const base=epub.sections[chapter].start;from+=base;to+=base}
 if(!keep)book.pos=from
@@ -248,4 +248,26 @@ for(let b of document.querySelectorAll('.settings'))b.onclick=()=>$('#prefs').sh
 for(let b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close()
 let resize;window.onresize=()=>{clearTimeout(resize);resize=setTimeout(layout,150)}
 style();library()
+import('./listen.js?v=1').then(({install})=>install({
+ current(){
+  const sections=epub?.sections||[{start:0,text:page.textContent}]
+  function excerpt(pos){
+   const s=sections[epub?chapterAt(pos):0]
+   return s.text.slice(pos-s.start,pos-s.start+110).trim()
+  }
+  const sel=getSelection()
+  return {book,sections,excerpt,notice:note,preview:excerpt(book.pos),selection:sel&&page.contains(sel.anchorNode)?sel.toString().slice(0,130):''}
+ },
+ jump(pos){
+  book.pos=pos
+  if(epub)showSection(chapterAt(pos))
+  layout()
+  const start=pos-(epub?epub.sections[chapter].start:0)
+  const r=document.createRange()
+  r.setStart(page.firstChild,start);r.setEnd(page.firstChild,Math.min(start+65,page.firstChild.length))
+  if(window.CSS?.highlights&&window.Highlight)CSS.highlights.set('nocturne',new Highlight(r))
+  else{getSelection().removeAllRanges();getSelection().addRange(r)}
+ },
+ persist
+})).catch(()=>note('Listening controls could not load. Refresh to retry.'))
 
